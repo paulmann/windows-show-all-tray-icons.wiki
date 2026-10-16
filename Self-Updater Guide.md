@@ -17,7 +17,7 @@ and one provenance caveat every release engineer should know about the 8.4.0 pub
 - [Security properties](#security-properties)
 - [Failure matrix](#failure-matrix)
 - [End-to-end test on a loopback feed](#end-to-end-test-on-a-loopback-feed)
-- [Provenance caveat: the 8.4.0 publication](#provenance-caveat-the-840-publication)
+- [Provenance caveat: the 8.4.0 publication (resolved)](#provenance-caveat-the-840-publication-resolved)
 - [See also](#see-also)
 
 ---
@@ -57,13 +57,13 @@ exists but cannot pin hashes, so applying from that path is not offered.
 {
   "schema": 1,
   "channel": "stable",
-  "version": "8.4.0",
+  "version": "8.6.1",
   "released": "2026-10-16",
   "minBuild": 15063,
-  "url": "https://github.com/paulmann/windows-show-all-tray-icons/releases/download/v8.4.0/TrayIconGuard.exe",
-  "sha256": "2f15453d912bd3b597617187f49c7dc35e72671c4db092cca7746e0cd49e5733",
-  "zipUrl": "https://github.com/paulmann/windows-show-all-tray-icons/releases/download/v8.4.0/TrayIconGuard-8.4.0-win-x64.zip",
-  "zipSha256": "faf3c3126642f5705dd1c6feaa3dbba27acf857c94ae755aee168845584e13e5",
+  "url": "https://github.com/paulmann/windows-show-all-tray-icons/releases/download/v8.6.1/TrayIconGuard.exe",
+  "sha256": "9d4e9ebf4f196b91d8d36d9ca2ed7f60c216c6fae52058c23831f00a642a12dc",
+  "zipUrl": "https://github.com/paulmann/windows-show-all-tray-icons/releases/download/v8.6.1/TrayIconGuard-8.6.1-win-x64.zip",
+  "zipSha256": "1e80d0f824e03e47d7256cd163f8437ede08e0b1e5ca3872df0e7a1db64c4236",
   "notes": "One paragraph shown in About → update panel."
 }
 ```
@@ -129,7 +129,7 @@ TrayIconGuard.exe --check-update   # now prints newer=no
 The repository's v8.3.0 development log records this exact loop verified under Wine
 (download → sha → rename → `.old` → relaunch, exit 0).
 
-## Provenance caveat: the 8.4.0 publication
+## Provenance caveat: the 8.4.0 publication (resolved)
 
 The published v8.4.0 assets do not match what the tagged source would produce:
 
@@ -147,6 +147,14 @@ safe and terminates (the delivered binary reports 8.4.0, so the next check says
 `newer=no`); but a build produced from the public tag reports 8.3.0 and would keep offering
 the same update. Release engineers should treat checklist step 2 as mandatory and commit
 the bump with the tag. Full drift table: [[Changelog and Versioning]].
+
+**Resolution (2026-10-16).** The gap was closed: the missing 8.4.0 sources were restored and
+published as v8.4.1, and 8.6.0/8.6.1 followed from the repository itself. Since 8.6.0 the CI
+release job uploads the assets **and** runs `scripts/make_feed.py`, which pins
+`update/stable.json` from the bytes the release actually serves — so the feed can no longer
+disagree with the assets. The obsolete 8.3.0/8.4.0/8.4.1/8.6.0 releases and tags were removed
+on 2026-10-16; v8.6.1 is the only 8.x release, and the legacy v6.2 / v7.0.3 releases remain as
+history for the script editions ([[Legacy Script Editions]]).
 
 ---
 

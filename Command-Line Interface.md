@@ -111,16 +111,19 @@ version-drift record in [[Changelog and Versioning]].
 
 ## Exit-code contract and its rough edges
 
-The contract holds, but two UX gaps were measured and are documented honestly:
+Two UX gaps were measured on the 8.3.0/8.4.0 builds; the first is **fixed in 8.6.1**:
 
-> [!WARNING]
-> * Invalid arguments exit `1` **without any output**: the parser builds an
->   `unknown argument: …` message, but `wWinMain` discards it and (as a side effect)
->   forwards `show` to a running GUI instance (`src/main.cpp:22-26`). Script authors
->   should treat exit 1 with empty stdout as “bad invocation”.
+> [!NOTE]
+> * Invalid arguments used to exit `1` **without any output** (the parser built an
+>   `unknown argument: …` message that `wWinMain` discarded). Since 8.6.1 the CLI prints
+>   `error: <reason>` plus a `--help` hint and still exits 1; the side effect (forwarding
+>   `show` to a running GUI instance) is unchanged.
 > * `--restore-defaults` and `--watch` exit `2` on unsupported stores **silently**, while
 >   `--promote-all` prints an explanatory line. Monitoring that branches on exit 2 should
 >   log the command name itself.
+> * Redirected output used to be discarded on real Windows (8.6.0): `--status --json > file`
+>   produced an empty file. Fixed in 8.6.1 — `>` and pipes now receive the same bytes the
+>   console shows. See [[Testing and QA]].
 
 `3` (“partial failure”) covers: no running instance for IPC verbs, backup/restore
 failures, Explorer restart failure, update download/verify/apply failure, and reconcile

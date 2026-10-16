@@ -31,6 +31,7 @@
 [[Architecture]]
 [[Roadmap and Ideas]]
 [[Independent-Audits]]
+[[Testing and QA]]
 [[Building from Source]]
 [[Changelog and Versioning]]
 [[FAQ]]
@@ -38,4 +39,4 @@
 
 ---
 
-`8.4.0 feed / 8.3.0 source` · PolyForm Noncommercial 1.0.0
+`8.6.1 feed / 8.6.1 source` · PolyForm Noncommercial 1.0.0

@@ -6,6 +6,13 @@ the per-release content of v8, and — because honesty outranks tidiness — the
 record of version-string drift measured across source, resources, scripts, feed and shipped
 binaries, plus the documentation divergences found during this wiki's audit.
 
+> **Status update — 2026-10-16:** everything below is the 8.4.0-era audit record, kept on
+> purpose. The drift it documents was fixed in **v8.4.1** (single-sourced version, About
+> z-order, install scope) and the line continued through **v8.6.0** (theme mapping, tray menu
+> discipline, About chip without a second GDI+ measure, CI feed contract) and **v8.6.1** (CLI output now survives
+> `>`/pipe redirection; invalid arguments report their reason). The 8.3.0/8.4.0/8.4.1/8.6.0
+> releases and tags were deleted; **v8.6.1 is the only 8.x release**.
+
 ---
 
 ## Contents
@@ -27,7 +34,10 @@ binaries, plus the documentation divergences found during this wiki's audit.
 | v6.2 | 2025-11 | scripts | BAT “Configuration Tool 4.1”, 6,277-line PS1 “6.2 Enterprise”, two `.reg` files |
 | v7.0.3 | 2026 | Phoenix | C# WPF GUI + PowerShell module + BAT edition, Pester tests, mechanics canon, LEGACY-NOTICE audit |
 | v8.3.0 | 2026-10-16 | Aurora | native rewrite through updater/modes/store kit (see notes below) |
-| v8.4.0 | 2026-10-16 | Aurora | **feed-only tag**: `update/stable.json` bump + script execute bits; no source changes |
+| v8.4.0 | 2026-10-16 | Aurora | **feed-only tag**: `update/stable.json` bump + script execute bits; no source changes (release and tag removed 2026-10-16) |
+| v8.4.1 | 2026-10-16 | Aurora | restored the lost 8.4.0 sources (install scope, About buttons, z-order fix), version single-sourcing (release and tag removed 2026-10-16) |
+| v8.6.0 | 2026-10-16 | Aurora | theme-segment mapping, icon list repaint, tray-menu discipline, LegalCopyright, CI feed contract (`make_feed.py`) (release and tag removed 2026-10-16) |
+| **v8.6.1** | **2026-10-16** | **Aurora** | **current release**: CLI output reaches redirected stdout/stderr, argument errors are reported, build guide for native Windows |
 
 Commit range of the studied history: 2025-11-21 → 2026-10-16, 48 commits on `main`.
 
@@ -51,6 +61,15 @@ From the repository `CHANGELOG.md` (which itself stops at 8.3.0 — see divergen
   opt-in auto-check); MSIX store kit; SmartScreen guide.
 - **8.4.0** — published as feed + release assets; the tag carries no source changes (next
   section).
+- **8.4.1** — restored the 8.4.0 sources that had been lost, About z-order fix (buttons were
+  invisible since 8.0.0), install-scope wizard, every version banner taken from `version.h`.
+- **8.6.0** — theme-segment mapping fixed, tray icon list repaint, tray-menu
+  `SetForegroundWindow`/`WM_NULL` discipline, About chip without a second GDI+ measure,
+  `LegalCopyright` corrected, CI publishes assets **and** pins the feed from the served bytes.
+- **8.6.1** — CLI output is written to the inherited pipe/file handle as well as the console
+  (the 8.6.0 binary silently discarded `--status --json > state.json`), invalid arguments print
+  `error: <reason>` plus a `--help` hint, `CMakeLists.txt` version corrected; verified on
+  Windows 11 build 26300 (0 bytes → 20 587 bytes of JSON, zero warnings, single manifest).
 
 ## Where the version lives (and drifts)
 
