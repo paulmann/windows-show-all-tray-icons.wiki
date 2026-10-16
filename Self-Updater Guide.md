@@ -57,13 +57,13 @@ exists but cannot pin hashes, so applying from that path is not offered.
 {
   "schema": 1,
   "channel": "stable",
-  "version": "8.6.2",
+  "version": "8.6.3",
   "released": "2026-10-16",
   "minBuild": 15063,
-  "url": "https://github.com/paulmann/windows-show-all-tray-icons/releases/download/v8.6.2/TrayIconGuard.exe",
-  "sha256": "b3a9afc2710a72b956e560122c9a335191300306076d2d6f6fdd35946df6998d",
-  "zipUrl": "https://github.com/paulmann/windows-show-all-tray-icons/releases/download/v8.6.2/TrayIconGuard-8.6.2-win-x64.zip",
-  "zipSha256": "d85f03b99724c2e956f34792a68b03ee36f7ac1e6e38b91be80ca930a4bb487f",
+  "url": "https://github.com/paulmann/windows-show-all-tray-icons/releases/download/v8.6.3/TrayIconGuard.exe",
+  "sha256": "10ea493785629761be0430baff3288f474b47d3720201c2197a1b6fa5bc5fc03",
+  "zipUrl": "https://github.com/paulmann/windows-show-all-tray-icons/releases/download/v8.6.3/TrayIconGuard-8.6.3-win-x64.zip",
+  "zipSha256": "4fadcc253d259974728583202b5e0c5fd3b220375cc3e077b6734713e9028436",
   "notes": "One paragraph shown in About → update panel."
 }
 ```
@@ -149,11 +149,11 @@ the same update. Release engineers should treat checklist step 2 as mandatory an
 the bump with the tag. Full drift table: [[Changelog and Versioning]].
 
 **Resolution (2026-10-16).** The gap was closed: the missing 8.4.0 sources were restored and
-published as v8.4.1, and 8.6.0/8.6.1/8.6.2 followed from the repository itself. Since 8.6.0 the CI
+published as v8.4.1, and 8.6.0 and everything after it followed from the repository itself. Since 8.6.0 the CI
 release job uploads the assets **and** runs `scripts/make_feed.py`, which pins
 `update/stable.json` from the bytes the release actually serves — so the feed can no longer
 disagree with the assets. The obsolete 8.3.0/8.4.0/8.4.1/8.6.0/8.6.1 releases and tags were removed
-on 2026-10-16; v8.6.2 is the only 8.x release, and the legacy v6.2 / v7.0.3 releases remain as
+on 2026-10-16; v8.6.3 is the only 8.x release, and the legacy v6.2 / v7.0.3 releases remain as
 history for the script editions ([[Legacy Script Editions]]).
 
 ---

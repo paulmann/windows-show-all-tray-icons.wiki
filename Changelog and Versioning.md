@@ -11,7 +11,7 @@ binaries, plus the documentation divergences found during this wiki's audit.
 > z-order, install scope) and the line continued through **v8.6.0** (theme mapping, tray menu
 > discipline, About chip without a second GDI+ measure, CI feed contract) and **v8.6.1**/**v8.6.2** (CLI output now survives
 > `>`/pipe redirection; invalid arguments report their reason). The 8.3.0/8.4.0/8.4.1/8.6.0
-> releases and tags were deleted; **v8.6.2 is the only 8.x release**.
+> releases and tags were deleted; **v8.6.3 is the only 8.x release**.
 
 ---
 
@@ -38,7 +38,8 @@ binaries, plus the documentation divergences found during this wiki's audit.
 | v8.4.1 | 2026-10-16 | Aurora | restored the lost 8.4.0 sources (install scope, About buttons, z-order fix), version single-sourcing (release and tag removed 2026-10-16) |
 | v8.6.0 | 2026-10-16 | Aurora | theme-segment mapping, icon list repaint, tray-menu discipline, LegalCopyright, CI feed contract (`make_feed.py`) (release and tag removed 2026-10-16) |
 | v8.6.1 | 2026-10-16 | Aurora | CLI output reachable through redirection (incomplete - see 8.6.2), argument errors reported (release and tag removed 2026-10-16) |
-| **v8.6.2** | **2026-10-16** | **Aurora** | **current release**: redirected stdin/stdout survives `AttachConsole` (`SetStdHandle` restore), verified on the shipped `WINDOWS_GUI` binary |
+| v8.6.2 | 2026-10-16 | Aurora | redirected stdout survives `AttachConsole` (`SetStdHandle` restore), verified on the shipped `WINDOWS_GUI` binary (release and tag removed 2026-10-16) |
+| **v8.6.3** | **2026-10-16** | **Aurora** | **current release**: the guard waits on the registry notification, so event-driven mode (`pollMs: 0`) reconciles; `Stop()` no longer closes handles a live thread uses |
 
 Commit range of the studied history: 2025-11-21 → 2026-10-16, 48 commits on `main`.
 
@@ -75,6 +76,11 @@ From the repository `CHANGELOG.md` (which itself stops at 8.3.0 — see divergen
   inherited. Verified **on the released executable** (`WINDOWS_GUI`): `--status --json > file` =
   20 587 bytes of valid JSON (8.6.0/8.6.1: 0), `--version > file` = 52 B, `--help > file` =
   1 321 B, `| findstr` receives all 432 lines, unknown arguments exit 1 with a message.
+- **8.6.3** — the guard watcher: the thread now waits on {stop, registry, wake}, so the
+  notification armed with `RegNotifyChangeKeyValue` is actually observed and event-driven mode
+  reconciles (verified on the released binary: `IsPromoted = 0` forced on a real icon is restored
+  within ~2.5 s, `[EVENT] promoted 3 icon(s)`), `Stop()` closes handles only after a successful
+  join, and `Resume()` wakes the loop immediately.
 
 ## Where the version lives (and drifts)
 

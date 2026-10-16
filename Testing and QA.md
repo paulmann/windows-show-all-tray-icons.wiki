@@ -1,7 +1,7 @@
 # Testing and QA
 
 What a TrayIconGuard change has to pass before it ships. Every gate below is executed, not
-aspirational; the evidence quoted is from 8.6.2 (2026-10-16, Windows 11 build 26300 + CI).
+aspirational; the evidence quoted is from 8.6.3 (2026-10-16, Windows 11 build 26300 + CI).
 
 ## The gate ladder
 
@@ -15,6 +15,7 @@ aspirational; the evidence quoted is from 8.6.2 (2026-10-16, Windows 11 build 26
 | 6 | GUI smoke | `TrayIconGuard.exe --ui-test <page>` writes `%TEMP%\tig-uitest-<page>.png`; all 7 pages × light/dark, plus both wizard variants | layout and painting regressions (e.g. the 8.4.1 About z-order bug) |
 | 7 | Updater end-to-end | loopback feed: download → SHA-256 → rename chain (`.old`) → relaunch, exit 0; live feed: `--check-update` → `latest=<ver> newer=no` | feed/asset drift, broken self-replacement |
 | 8 | Publication check | release assets exist, and `scripts/make_feed.py` pins the feed from the **served** bytes | a feed whose `sha256` does not match the asset the client downloads |
+| 9 | Guard event-driven E2E | run `--watch` with the default `pollMs: 0`, force `IsPromoted = 0` on a real icon, expect it restored within a few seconds | the 8.3.0–8.6.2 defect where the armed registry notification was never awaited and the loop never ran a pass |
 
 ## What stays manual
 
@@ -37,6 +38,8 @@ aspirational; the evidence quoted is from 8.6.2 (2026-10-16, Windows 11 build 26
 - `--check-update` after an update prints `newer=no` — no update loop.
 - Unknown argument exits 1 *with* a message.
 - `--version`, `--status`, About diagnostics and the PE resource all agree on the version.
+- `--watch` with `pollMs: 0` re-promotes an icon whose `IsPromoted` was forced to 0 (8.6.3+;
+  on 8.6.2 and earlier the value simply stays 0 — see [[The Guard Watcher]]).
 
 ## See also
 

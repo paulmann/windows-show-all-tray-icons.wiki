@@ -17,7 +17,7 @@ runtimes, no redistributables.
 
 The project evolved through three generations in one repository: the v4–v6 script era
 (BAT / PowerShell / `.reg`), v7 “Phoenix” (C# WPF plus PowerShell and BAT editions), and v8
-“Aurora” — the native rewrite this wiki documents. **The current release is v8.6.2**
+“Aurora” — the native rewrite this wiki documents. **The current release is v8.6.3**
 (2026-10-16): feed, tag, `src/core/version.h` and every banner agree since v8.4.1, and the
 CI release job pins the feed from the bytes the release actually serves. Pages that
 describe the 8.4.0-era audit keep that framing and say so — the drift they document is
@@ -27,12 +27,11 @@ history (see [[Changelog and Versioning]]).
 > TrayIconGuard never requires administrator rights and never writes outside `HKCU` and the
 > user's own AppData folders. Conversely, there is no all-users mode: per-icon promotion has
 > no Group Policy equivalent on Windows, so every account on a machine needs its own
-> configuration. Also note the honest caveat tracked in [[The Guard Watcher]]: the watcher's
-> registry notification event is created and armed, but the guard thread waits only on its
-> stop event (`src/core/guard.cpp` `ThreadProc` — `WaitForSingleObject(g_stopEvent, …)`), so
-> with the default `pollMs: 0` the reconcile loop never wakes by itself. **Verified again in
-> the 8.6.2 source**; it is tracked as a defect to fix. Workaround today: set a polling
-> interval (Guard → polling) so the loop runs.
+> configuration. The watcher caveat tracked in [[The Guard Watcher]] is now history: in 8.3.0 –
+> 8.6.2 the guard thread waited only on its stop event, so with the default `pollMs: 0` the
+> armed registry notification was never observed and the loop never woke by itself. **Fixed in
+> 8.6.3** (`WaitForMultipleObjects` over stop/registry/wake) and verified against the released
+> binary: an icon whose `IsPromoted` is forced to 0 is promoted back within ~2.5 s.
 
 ---
 
@@ -119,7 +118,7 @@ Expected output of the last command on a supported Windows (fields verified agai
 > [!NOTE]
 > The sample above was captured from an 8.3.0/8.4.0 build, where this field was a hardcoded
 > `8.0.0` banner (`src/core/cli.cpp`). Since v8.4.1 every banner is generated from
-> `src/core/version.h`, so on **8.6.2** the same field reports `TrayIconGuard 8.6.2`. The
+> `src/core/version.h`, so on **8.6.3** the same field reports `TrayIconGuard 8.6.3`. The
 > drift itself is catalogued in [[Changelog and Versioning]].
 
 ## How it is put together
@@ -186,13 +185,13 @@ registry mechanics and the decay problem are explained in [[How Tray Visibility 
 |---|---|
 | Repository | https://github.com/paulmann/windows-show-all-tray-icons |
 | Audit baseline (this wiki's pages) | commit `124e849` |
-| Current release | **v8.6.2** (2026-10-16) |
-| Tags on the remote | v6.2 · v7.0.3 · **v8.6.2** (the 8.3.0/8.4.0/8.4.1/8.6.0/8.6.1 releases and tags were removed) |
-| Update feed version | 8.6.2 (`update/stable.json`, pinned by CI from the served bytes) |
-| Source version constants | 8.6.2 (`src/core/version.h`) |
+| Current release | **v8.6.3** (2026-10-16) |
+| Tags on the remote | v6.2 · v7.0.3 · **v8.6.3** (the 8.3.0/8.4.0/8.4.1/8.6.0/8.6.1/8.6.2 releases and tags were removed) |
+| Update feed version | 8.6.3 (`update/stable.json`, pinned by CI from the served bytes) |
+| Source version constants | 8.6.3 (`src/core/version.h`) |
 | License | PolyForm Noncommercial 1.0.0 |
 | Author | Mikhail Deynekin — icons@Deynekin.com · https://Deynekin.com |
-| Executable size (measured) | 1,052,672 B (8.3.0 HEAD build) · 1,104,896 B (release 8.6.2) |
+| Executable size (measured) | 1,052,672 B (8.3.0 HEAD build) · 1,105,920 B (release 8.6.3) |
 
 ---
 

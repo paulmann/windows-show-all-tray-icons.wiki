@@ -1,4 +1,4 @@
-TrayIconGuard · feed **8.6.2** / source tree **8.6.2** (see [[Changelog and Versioning]]) ·
+TrayIconGuard · feed **8.6.3** / source tree **8.6.3** (see [[Changelog and Versioning]]) ·
 PolyForm Noncommercial 1.0.0 · [Repository](https://github.com/paulmann/windows-show-all-tray-icons) ·
 [Report an issue](https://github.com/paulmann/windows-show-all-tray-icons/issues) ·
 [[Home]] · [[Glossary]] · [[FAQ]] · [[Troubleshooting]]

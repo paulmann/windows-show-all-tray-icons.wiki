@@ -2,11 +2,11 @@
 
 The watcher — called the *guard* in the UI and in code — is the component that makes
 “show all tray icons” stick: it reconciles `HKCU\Control Panel\NotifyIconSettings` against
-the desired visibility whenever the store changes. This page documents its design as
-implemented at commit `124e849`, every timing knob with its exact range, the three
-visibility modes, the statistics it exposes, and — with full transparency — a defect in the
-published source that makes the event-driven path inert by default, together with the patch
-shipped alongside this wiki.
+the desired visibility whenever the store changes. This page documents its design, every
+timing knob with its exact range, the three visibility modes, the statistics it exposes, and
+the defect that made the event-driven path inert in every build from 8.3.0 to 8.6.2 — kept on
+record, together with the fix that shipped in **8.6.3** and how it was verified end-to-end on a
+real Windows machine.
 
 ---
 
@@ -17,8 +17,8 @@ shipped alongside this wiki.
 - [Timing knobs and their exact ranges](#timing-knobs-and-their-exact-ranges)
 - [Statistics and events](#statistics-and-events)
 - [Pause, resume and manual passes](#pause-resume-and-manual-passes)
-- [Known defect: the armed event is never waited on](#known-defect-the-armed-event-is-never-waited-on)
-- [The shipped fix and how to verify it](#the-shipped-fix-and-how-to-verify-it)
+- [Defect history: the armed event was never waited on](#defect-history-the-armed-event-was-never-waited-on)
+- [Fix shipped in 8.6.3](#fix-shipped-in-863)
 - [See also](#see-also)
 
 ---
@@ -33,8 +33,11 @@ The guard is one worker thread plus a small state struct, both behind an SRWLOCK
    `REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET`, an auto-reset event and
    asynchronous delivery. The notification is one-shot: the watch is re-armed after every
    pass and after every paused iteration.
-2. **Wait** — block on the stop event with a timeout taken from `settings.guard.pollMs`
-   (`INFINITE` when `pollMs` is `0`).
+2. **Wait** — `WaitForMultipleObjects` on {stop event, registry event, wake event} with a
+   timeout taken from `settings.guard.pollMs` (`INFINITE` when `pollMs` is `0`). The registry
+   event is what makes event-driven mode work; the wake event makes pause/resume take effect
+   immediately instead of waiting for the next change. Before 8.6.3 only the stop event was in
+   the wait set — see the defect history below.
 3. **Debounce** — after waking, wait `settings.guard.debounceMs` more (clamped 50–5000 on
    load, default 400) so that burst writes from an application registering several icons
    settle into one pass.
@@ -45,11 +48,12 @@ The guard is one worker thread plus a small state struct, both behind an SRWLOCK
    passes changed something, and `explorerCooldownSec` (floor 10 s, default 60 s) elapsed
    since the last restart, restart Explorer and emit an `ExplorerRestarted` event.
 6. **Loop** — re-arm and wait again. `Stop()` signals the stop event and joins with a 4 s
-   budget.
+   budget; the handles are closed only when that join succeeded (a timed-out join leaks them
+   deliberately rather than leaving the thread waiting on closed handles).
 
 ```mermaid
 flowchart TD
-    A["ArmRegistryWatch<br/>RegNotifyChangeKeyValue"] --> B["wait: stop event<br/>timeout = pollMs or INFINITE"]
+    A["ArmRegistryWatch<br/>RegNotifyChangeKeyValue"] --> B["wait: stop | registry | wake<br/>timeout = pollMs or INFINITE"]
     B -->|stopped| Z["exit thread"]
     B -->|timeout| C["debounce wait"]
     C -->|paused?| A
@@ -61,10 +65,11 @@ flowchart TD
 ```
 
 > [!IMPORTANT]
-> Step 2 in the published source waits on the **stop event only**. The registry event from
-> step 1 is signaled by the operating system but is not part of any wait set — see
-> [Known defect](#known-defect-the-armed-event-is-never-waited-on) below. The diagram shows
-> the implemented control flow, warts included.
+> Builds **8.3.0 – 8.6.2** waited on the **stop event only**: the registry event from step 1 was
+> signaled by the operating system but was not part of any wait set, so with the default
+> `pollMs = 0` the loop never ran a pass at all. **Fixed in 8.6.3** — see
+> [the defect history](#defect-history-the-armed-event-was-never-waited-on) and
+> [the fix](#fix-shipped-in-863).
 
 ## Visibility modes
 
@@ -121,7 +126,10 @@ thread deletes; the tray icon shows a balloon on `Promoted` when
 - `--restore-defaults` deletes every `IsPromoted` value and removes the legacy belt,
   handing control back to Windows.
 
-## Known defect: the armed event is never waited on
+## Defect history: the armed event was never waited on
+
+*(Present in 8.3.0 – 8.6.2; fixed in 8.6.3. Kept as the record of what was wrong and why it
+stayed invisible for so long.)*
 
 In `src/core/guard.cpp` (`ThreadProc`) the wait is:
 
@@ -146,39 +154,49 @@ The defect is invisible on unsupported stores (the thread logs
 short smoke tests; it manifests exactly as the decay problem the project exists to solve —
 silently, days later.
 
-A secondary robustness issue sits in `Stop()`: the stop and registry event handles are
-closed after a 4 s join budget even if the worker is still inside a pass, leaving a window
-where the thread waits on closed handles.
+A secondary robustness issue sat in `Stop()`: the stop and registry event handles were closed
+after a 4 s join budget even if the worker was still inside a pass, leaving a window where the
+thread waits on closed handles. Also fixed in 8.6.3.
 
-## The shipped fix and how to verify it
+## Fix shipped in 8.6.3
 
-The fix bundle shipped with this wiki (`fixes/` directory, file
-`fixes/FIXED-FILES/src/core/guard.cpp`) changes the wait to include the registry event and
-makes `Stop()` close handles only after a successful join:
+`src/core/guard.cpp` now waits on all three events, coalesces bursts while still listening, and
+keeps `Stop()` from closing handles a running thread may be using:
 
 ```cpp
-HANDLE handles[2] = { g_stopEvent, g_regEvent };
-const DWORD wait = WaitForMultipleObjects(2, handles, FALSE, timeout);
-if (wait == WAIT_OBJECT_0) break;          // stop requested
-// WAIT_OBJECT_0+1 (registry change) or WAIT_TIMEOUT (poll) both fall through
+HANDLE waits[3] = {g_stopEvent, g_regEvent, g_wakeEvent};
+const DWORD wait = WaitForMultipleObjects(3, waits, FALSE, timeout);
+if (wait == WAIT_OBJECT_0) break;      // stop requested
+
+// a burst of writes keeps the debounce window open; a stop inside it breaks out
+if (!DebounceBurst(static_cast<DWORD>(settings::Get().debounceMs))) break;
+...
+ArmRegistryWatch();                    // one-shot notification: re-arm after every pass
 ```
 
-Because `g_regEvent` is auto-reset, a burst of registry activity collapses into a single
-wake, and the existing debounce then coalesces the work — event-driven semantics with the
-poll timer retained as a safety net (`pollMs > 0` still bounds the maximum reconcile
-latency).
+Because `g_regEvent` is auto-reset, one burst of registry activity collapses into a single
+wake; the poll timer remains a safety net (`pollMs > 0` still bounds the maximum reconcile
+latency). `Resume()` signals `g_wakeEvent`, so resuming reconciles immediately.
 
-Verification recipe (any Windows 10 1703+/11 machine):
+Verification recipe actually executed on Windows 11 (build 26300) against the **released**
+binaries — a promoted icon whose application is not running, default `guard.pollMs = 0`:
 
 ```powershell
-# 1. build the patched tree (see [[Building from Source]])
-# 2. with default settings (pollMs 0), register a test tray icon or restart an app
-#    whose icon Explorer hides; on the unpatched build the Guard page "passes" counter
-#    stays 0 and the icon remains hidden; on the patched build:
-#    - Activity shows "EVENT promoted 1 icon(s): <name>" within ~0.5 s
-#    - Guard statistics "passes" increments
-# 3. TrayIconGuard.exe --status shows promoted count back at the expected value
+$key = "HKCU:\Control Panel\NotifyIconSettings\<id of a promoted icon>"
+Start-Process .\TrayIconGuard.exe -ArgumentList '--watch' -RedirectStandardOutput watch.log
+Set-ItemProperty $key IsPromoted 0 -Type DWord     # simulate Explorer hiding the icon
+Start-Sleep 6
+(Get-ItemProperty $key).IsPromoted                 # 8.6.3: 1   |   8.6.2: 0
+Get-Content watch.log                              # [event] promoted 3|PSExpressBroker.exe
 ```
+
+| Build | `IsPromoted` 6 s after being set to 0 | `--watch` log |
+|---|---|---|
+| 8.6.2 (and every earlier 8.x) | **0** — nothing happens | only `[event] watcher armed` |
+| **8.6.3** | **1** — the guard re-promoted it | `[event] promoted 3\|PSExpressBroker.exe` |
+
+The app log records the same pass: `[EVENT] promoted 3 icon(s): PSExpressBroker.exe`, roughly
+2.5 s after `--watch` started.
 
 ---
 

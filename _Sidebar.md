@@ -39,4 +39,4 @@
 
 ---
 
-`8.6.2 feed / 8.6.2 source` · PolyForm Noncommercial 1.0.0
+`8.6.3 feed / 8.6.3 source` · PolyForm Noncommercial 1.0.0
