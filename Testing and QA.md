@@ -1,7 +1,7 @@
 # Testing and QA
 
 What a TrayIconGuard change has to pass before it ships. Every gate below is executed, not
-aspirational; the evidence quoted is from 8.6.1 (2026-10-16, Windows 11 build 26300 + CI).
+aspirational; the evidence quoted is from 8.6.2 (2026-10-16, Windows 11 build 26300 + CI).
 
 ## The gate ladder
 
@@ -33,7 +33,7 @@ aspirational; the evidence quoted is from 8.6.1 (2026-10-16, Windows 11 build 26
 
 ## Regression tests worth keeping green
 
-- `--status --json` piped through `ConvertFrom-Json` (see the 8.6.1 fix).
+- `--status --json` piped through `ConvertFrom-Json` (see the 8.6.2 fix).
 - `--check-update` after an update prints `newer=no` — no update loop.
 - Unknown argument exits 1 *with* a message.
 - `--version`, `--status`, About diagnostics and the PE resource all agree on the version.

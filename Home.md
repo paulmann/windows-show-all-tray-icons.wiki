@@ -31,7 +31,7 @@ history (see [[Changelog and Versioning]]).
 > registry notification event is created and armed, but the guard thread waits only on its
 > stop event (`src/core/guard.cpp` `ThreadProc` — `WaitForSingleObject(g_stopEvent, …)`), so
 > with the default `pollMs: 0` the reconcile loop never wakes by itself. **Verified again in
-> the 8.6.1 source**; it is tracked as a defect to fix. Workaround today: set a polling
+> the 8.6.2 source**; it is tracked as a defect to fix. Workaround today: set a polling
 > interval (Guard → polling) so the loop runs.
 
 ---
