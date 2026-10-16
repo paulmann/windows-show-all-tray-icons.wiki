@@ -1,31 +1,41 @@
-**Start here**
-- [Home](Home)
-- [Overview](Overview)
-- [The Problem](The-Problem)
-- [How It Works](How-It-Works)
-- [Quick Start](Quick-Start)
+### Overview
 
-**Editions**
-- [Editions compared](Editions)
-- [GUI Guide](GUI-Guide)
-- [PowerShell Guide](PowerShell-Guide)
-- [BAT Guide](BAT-Guide)
+**[[Home]]**
+[[Getting Started]]
+[[Features Overview]]
+[[Comparison with Alternatives]]
 
-**Install & deploy**
-- [Installation](Installation)
-- [Deployment & Automation](Deployment-and-Automation)
-- [Build from Source](Build-from-Source)
+### Install & configure
 
-**Reference**
-- [CLI Reference](CLI-Reference)
-- [Architecture](Architecture)
-- [Glossary](Glossary)
+[[Installation and Deployment]]
+[[Configuration Reference]]
+[[Command-Line Interface]]
 
-**Quality & project**
-- [Testing & QA](Testing-and-QA)
-- [Independent Audits](Independent-Audits)
-- [Security & Privacy](Security-and-Privacy)
-- [Troubleshooting](Troubleshooting)
-- [Release History](Release-History)
-- [Roadmap & Ideas](Roadmap-and-Ideas)
-- [Contributing Guide](Contributing-Guide)
+### Mechanics
+
+[[How Tray Visibility Works]]
+[[Legacy Script Editions]]
+[[The Guard Watcher]]
+
+### Operating
+
+[[GUI Pages Guide]]
+[[Backups and Snapshots]]
+[[Localization and Themes]]
+[[Self-Updater Guide]]
+[[Security and Privacy]]
+[[Troubleshooting]]
+
+### Reference
+
+[[Architecture]]
+[[Roadmap and Ideas]]
+[[Independent-Audits]]
+[[Building from Source]]
+[[Changelog and Versioning]]
+[[FAQ]]
+[[Glossary]]
+
+---
+
+`8.4.0 feed / 8.3.0 source` · PolyForm Noncommercial 1.0.0

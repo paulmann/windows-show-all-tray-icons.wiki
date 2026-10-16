@@ -1,5 +1,13 @@
 # Independent Audits: three rounds on real Windows
 
+> [!NOTE]
+> **Historical record.** This page documents the three v7 "Phoenix" audit rounds on real
+> Windows hardware and is retained for provenance — the defect IDs it defines (P0-1, P1-1,
+> P1-2, N1…) are cited by comments in the v7 source tree. Current documentation starts at
+> [[Home]]; the v8-line audit performed for this wiki (2026-10-16, build+execution based)
+> is recorded in [[Changelog and Versioning]] and [[Security and Privacy]].
+
+
 This project ships with an unusual property: its Windows behavior was verified by an
 **external audit agent** on a physical Windows 11 (build 26300, pwsh 7.6.6,
 PSScriptAnalyzer 1.25.0, Pester 6.2.0) in three rounds, with per-defect measurements.
@@ -68,5 +76,12 @@ and those failures were a **real product defect**:
 ## Related
 
 - [Testing & QA](Testing-and-QA) — the standing gate ladder
-- [Release History](Release-History) — version-by-version content
-- [Contributing Guide](Contributing-Guide) — rules derived from these rounds
+- [[Changelog and Versioning]] — version-by-version content
+- [[Roadmap and Ideas]] — rules derived from these rounds
+
+## See also
+
+- [[Changelog and Versioning]] — v8-line changes and the 2026-10-16 audit record
+- [[Security and Privacy]] — concurrency and trust findings of the v8 audit
+- [[Legacy Script Editions]] — the v6/v7 artifacts the early rounds policed
+- [[Roadmap and Ideas]] — audit-driven proposals for the next releases
