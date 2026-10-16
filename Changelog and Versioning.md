@@ -9,9 +9,9 @@ binaries, plus the documentation divergences found during this wiki's audit.
 > **Status update — 2026-10-16:** everything below is the 8.4.0-era audit record, kept on
 > purpose. The drift it documents was fixed in **v8.4.1** (single-sourced version, About
 > z-order, install scope) and the line continued through **v8.6.0** (theme mapping, tray menu
-> discipline, About chip without a second GDI+ measure, CI feed contract) and **v8.6.1** (CLI output now survives
+> discipline, About chip without a second GDI+ measure, CI feed contract) and **v8.6.1**/**v8.6.2** (CLI output now survives
 > `>`/pipe redirection; invalid arguments report their reason). The 8.3.0/8.4.0/8.4.1/8.6.0
-> releases and tags were deleted; **v8.6.1 is the only 8.x release**.
+> releases and tags were deleted; **v8.6.2 is the only 8.x release**.
 
 ---
 
@@ -37,7 +37,8 @@ binaries, plus the documentation divergences found during this wiki's audit.
 | v8.4.0 | 2026-10-16 | Aurora | **feed-only tag**: `update/stable.json` bump + script execute bits; no source changes (release and tag removed 2026-10-16) |
 | v8.4.1 | 2026-10-16 | Aurora | restored the lost 8.4.0 sources (install scope, About buttons, z-order fix), version single-sourcing (release and tag removed 2026-10-16) |
 | v8.6.0 | 2026-10-16 | Aurora | theme-segment mapping, icon list repaint, tray-menu discipline, LegalCopyright, CI feed contract (`make_feed.py`) (release and tag removed 2026-10-16) |
-| **v8.6.1** | **2026-10-16** | **Aurora** | **current release**: CLI output reaches redirected stdout/stderr, argument errors are reported, build guide for native Windows |
+| v8.6.1 | 2026-10-16 | Aurora | CLI output reachable through redirection (incomplete - see 8.6.2), argument errors reported (release and tag removed 2026-10-16) |
+| **v8.6.2** | **2026-10-16** | **Aurora** | **current release**: redirected stdin/stdout survives `AttachConsole` (`SetStdHandle` restore), verified on the shipped `WINDOWS_GUI` binary |
 
 Commit range of the studied history: 2025-11-21 → 2026-10-16, 48 commits on `main`.
 
@@ -66,10 +67,14 @@ From the repository `CHANGELOG.md` (which itself stops at 8.3.0 — see divergen
 - **8.6.0** — theme-segment mapping fixed, tray icon list repaint, tray-menu
   `SetForegroundWindow`/`WM_NULL` discipline, About chip without a second GDI+ measure,
   `LegalCopyright` corrected, CI publishes assets **and** pins the feed from the served bytes.
-- **8.6.1** — CLI output is written to the inherited pipe/file handle as well as the console
-  (the 8.6.0 binary silently discarded `--status --json > state.json`), invalid arguments print
-  `error: <reason>` plus a `--help` hint, `CMakeLists.txt` version corrected; verified on
-  Windows 11 build 26300 (0 bytes → 20 587 bytes of JSON, zero warnings, single manifest).
+- **8.6.1** — first attempt at the CLI output fix, plus reported argument errors. The attempt was
+  **incomplete**: it queried `GetStdHandle` *after* `AttachConsole`, which replaces the standard
+  handles — the released GUI build still produced 0 bytes for `--status --json > state.json`.
+- **8.6.2** — the fix that works in the shipped build: inherited `stdout`/`stderr` are saved
+  before attaching and restored with `SetStdHandle`; `CONOUT$` is bound only when nothing was
+  inherited. Verified **on the released executable** (`WINDOWS_GUI`): `--status --json > file` =
+  20 587 bytes of valid JSON (8.6.0/8.6.1: 0), `--version > file` = 52 B, `--help > file` =
+  1 321 B, `| findstr` receives all 432 lines, unknown arguments exit 1 with a message.
 
 ## Where the version lives (and drifts)
 
